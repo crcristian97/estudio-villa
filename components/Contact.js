@@ -40,27 +40,16 @@ export const Contact = () => {
     e.preventDefault();
     if (!validate()) return;
 
-    setIsLoading(true);
+    // Abre WhatsApp de Villa con el mensaje armado. Sin backend ni API key.
+    // Se hace antes de cualquier await para que el navegador no bloquee la ventana.
     const { name, email, message } = form;
-    const data = { name, email, message };
-    try {
-      const res = await fetch('/api/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
+    const text = `Hola, soy ${name.trim()} (${email.trim()}).\n\n${message.trim()}`;
+    window.open(`https://wa.me/541126493333?text=${encodeURIComponent(text)}`, "_blank", "noopener");
 
-      if (res.ok) {
-        setSubmitted(true);
-        setForm({ name: "", email: "", message: "" });
-        setErrors({ name: "", email: "", message: "" });
-        setTimeout(() => setSubmitted(false), 4000);
-      }
-    } catch (error) {
-      console.error('Error:', error);
-    } finally {
-      setIsLoading(false);
-    }
+    setSubmitted(true);
+    setForm({ name: "", email: "", message: "" });
+    setErrors({ name: "", email: "", message: "" });
+    setTimeout(() => setSubmitted(false), 4000);
   };
 
   const handleChange = (e) => {
